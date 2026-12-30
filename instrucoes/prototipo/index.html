@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Kits do Brasileirão: home e jogo</title>
+<meta name="claude:search" content="Protótipo completo do site Kits do Brasileirão: wireframe navegável de todas as telas (home, competições, jogos, clubes, camisas), telas com visual e painel de cadastro, em desktop e celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+@font-face{font-family:Arq;src:url(i/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:#1d1f3d;color:#fff;color-scheme:dark;font:500 15px/1.4 Arq,Arial,sans-serif;overflow-x:clip}
+nav{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:14px 20px;background:#131428}
+nav h1{font-size:18px;font-weight:800;font-stretch:125%;margin-right:auto}
+.g{display:flex;align-items:center;gap:10px}.g>span{color:#c3c5d8}.g div{display:flex;background:#2c2f55;border-radius:8px;padding:3px}
+button{font:inherit;font-weight:700;border:0;background:none;color:#fff;height:44px;padding:0 14px;border-radius:6px;cursor:pointer}button[aria-pressed=true]{background:#c7ff00;color:#131428}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26%);gap:28px;padding:20px;align-items:start}
+figcaption{padding:0 0 10px;font-weight:700}figcaption span{color:#c3c5d8;font-weight:500}
+.w{overflow:hidden;position:relative;background:#fff;margin-inline:auto}.w iframe{border:0;display:block;transform-origin:0 0;position:absolute;inset:0 auto auto 0}
+#d .w{border:10px solid #0b0c1a;border-radius:14px}#c .w{border:9px solid #0b0c1a;border-radius:38px}
+main.so{grid-template-columns:minmax(0,1fr)}[hidden]{display:none}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}nav h1{width:100%}}
+.s[hidden],.h[hidden]{display:none}select{font:inherit;font-weight:700;height:46px;padding:0 10px;border-radius:8px;border:1px solid #6c70a0;background:#2c2f55;color:#fff;max-width:290px}label{color:#c3c5d8}</style></head><body>
+<nav><h1>Kits do Brasileirão</h1><div class="g"><label for="tl">Tela</label><select id="tl"></select></div><div class="g h" role="group" aria-label="Momento"><span>Momento</span><div><button id="qhoje" aria-pressed="true">Hoje</button><button id="qabr" aria-pressed="false">Abril/27</button><button id="qjul" aria-pressed="false">Julho/27</button></div></div><div class="g" role="group" aria-label="Ver em"><div><button id="v2" aria-pressed="true">As duas</button><button id="vd" aria-pressed="false">Desktop</button><button id="vc" aria-pressed="false">Celular</button></div></div></nav>
+<main id="m"><figure id="d"><figcaption>Desktop <span>1440 px</span></figcaption><div class="w"><iframe title="Desktop" src="site.html"></iframe></div></figure>
+<figure id="c"><figcaption>Celular <span>390 px</span></figcaption><div class="w"><iframe title="Celular" src="site.html"></iframe></div></figure></main>
+<script>{
+const $=i=>document.getElementById(i),D={d:[1440,900,10],c:[390,844,9]};
+const fit=()=>{for(const k in D){const f=$(k);if(f.hidden)continue;const[w,h,b]=D[k],one=$('m').className;let z=(f.clientWidth-2*b)/w;z=Math.min(z,1);if(k=='c')z=Math.min(z,one?1:(Math.max(520,innerHeight-150))/h);const e=f.querySelector('.w'),i=e.firstElementChild;e.style.width=w*z+2*b+'px';e.style.height=h*z+2*b+'px';i.style.width=w+'px';i.style.height=h+'px';i.style.transform=`scale(${z})`}};
+const on=(ids,x)=>ids.forEach(i=>$(i).setAttribute('aria-pressed',i==x));
+const view=v=>{on(['v2','vd','vc'],'v'+v);$('d').hidden=v=='c';$('c').hidden=v=='d';$('m').className=v=='2'?'':'so';fit()};
+$('v2').onclick=()=>view('2');$('vd').onclick=()=>view('d');$('vc').onclick=()=>view('c');
+const Mo=['qhoje','qabr','qjul'];let mo='qhoje',rota='#/',pag='site.html';
+// telas do wireframe (rotas) e as que já têm visual (arquivos)
+const TL={'Site: wireframe':[['Home','#/'],['Competição: rodadas','#/c/bra26'],['Competição: grupos','#/c/cop26/g/C'],['Competição: mata-mata','#/c/cop26/f/1'],['Competição que vai começar','#/c/bra27'],['Jogo: só frente','#/j/bra26/337'],['Jogo: frente e costas','#/j/cop26/12'],['Jogo que ainda vai acontecer','#/j/bra27/372'],['Clubes e seleções','#/times'],['Página do clube (arara)','#/t/PAL/bra26'],['Página da seleção','#/t/BRA'],['Página da camisa','#/k/PAL-2026-TITULAR'],['Sobre','#/sobre'],['Página não encontrada','#/erro']],'Já com visual':[['Lista da rodada','tabela.html#e'],['Jogo','jogo.html#carta'],['Arara (primeiro teste)','arara.html']],'Painel':[['Painel completo','painel.html']]};
+$('tl').innerHTML='<option value="" hidden>Navegando</option>'+Object.entries(TL).map(([g,l])=>`<optgroup label="${g}">${l.map(([n,u])=>`<option value="${u}">${n}</option>`).join('')}</optgroup>`).join('');
+const qs=()=>[...document.querySelectorAll('iframe')],manda=(w,m)=>w&&w.postMessage(m,'*'),marca=()=>{on(Mo,mo);document.querySelectorAll('.h').forEach(e=>e.hidden=pag!='site.html');const u=pag=='site.html'?rota:pag;const o=[...$('tl').options].find(o=>o.value&&(o.value==u||pag!='site.html'&&o.value.split('#')[0]==pag));$('tl').value=o?o.value:''};
+const abre=u=>{pag=u.split('#')[0];qs().forEach(f=>{const n=f.cloneNode();delete n.dataset.ok;n.src=u;f.replaceWith(n)});marca();fit()};
+$('tl').onchange=e=>{const u=e.target.value;if(u[0]=='#'){if(pag=='site.html'){rota=u;qs().forEach(f=>manda(f.contentWindow,{ir:u}))}else{rota=u;abre('site.html'+u)}}else abre(u)};
+Mo.forEach(m=>$(m).onclick=()=>{mo=m;qs().forEach(f=>manda(f.contentWindow,{momento:mo.slice(1)}));marca()});
+// as duas telas andam juntas
+addEventListener('message',e=>{const d=e.data,F=qs(),i=F.findIndex(f=>f.contentWindow===e.source);if(i<0||!d||!d.pagina)return;if(d.pagina=='site.html'){const pri=F[$('d').hidden?1:0].contentWindow===e.source;if(!F[i].dataset.ok){F[i].dataset.ok=1;manda(e.source,{momento:mo.slice(1),ir:rota});if(d.rota==rota)marca();return}if(d.rota!=rota){rota=d.rota;F.forEach((f,k)=>k!=i&&manda(f.contentWindow,{ir:rota}))}pag='site.html';marca()}else if(d.pagina!=pag&&i==($('d').hidden?1:0)){pag=d.pagina;marca()}});
+const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
+}</script></body></html>

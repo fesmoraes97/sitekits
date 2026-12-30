@@ -1,0 +1,5 @@
+# Banco, imagens enviadas e backups: ficam só no servidor, nunca no git
+dados/
+node_modules/
+*.log
+.env

@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Palmeiras x Remo</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+@font-face{font-family:Arq;src:url(i/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:light;--n:#131428;--l:#c7ff00;--g:#5b5d70;--r:#d9dae1}
+*{box-sizing:border-box;min-width:0;margin:0}html,body{height:100%}
+body{background:#fff;color:var(--n);font:500 15px/1.4 Arq,Arial,sans-serif}
+h1,h2,.x{font-stretch:125%;font-weight:800}button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+:focus-visible{outline:3px solid #2b2ff0;outline-offset:2px}
+header{display:flex;align-items:center;gap:28px;height:68px;padding:0 24px;border-bottom:1px solid var(--r)}header img{height:42px}header nav{display:flex;gap:22px;color:var(--g)}header nav b{color:var(--n);box-shadow:0 3px 0 var(--l)}
+main{display:grid;grid-template:"h c a" minmax(400px,1fr) "k k k" auto/minmax(0,1fr) minmax(340px,410px) minmax(0,1fr);min-height:calc(100% - 68px)}
+.t{position:relative;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(90deg,#f1f1f4,#fff)}.t.h{grid-area:h}.t.a{grid-area:a;background:linear-gradient(270deg,#f1f1f4,#fff)}
+.t::before{content:"";position:absolute;inset:0;background:linear-gradient(#e6e7ec 1px,transparent 1px) 0 0/100% 60px,linear-gradient(90deg,#e6e7ec 1px,transparent 1px) 0 0/60px 100%;opacity:.55}.t>*{position:relative}
+.tt{display:flex;align-items:center;gap:12px;padding:18px 24px 0}.a .tt{flex-direction:row-reverse;text-align:right}.tt img{height:48px;width:48px;object-fit:contain}.tt h2{font-size:21px;line-height:1.1}.tt span{color:var(--g);font-weight:700;font-size:14px}
+.st{flex:1;min-height:240px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.st:active{cursor:grabbing}.st canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.se{position:absolute;left:24px;bottom:6px;width:clamp(74px,7vw,108px);filter:drop-shadow(0 6px 8px #0004);pointer-events:none}
+.t input{appearance:none;-webkit-appearance:none;display:block;width:min(72%,420px);margin:0 auto 14px;height:44px;cursor:ew-resize;background:linear-gradient(var(--n),var(--n)) center/2px 20px no-repeat,repeating-linear-gradient(90deg,#9a9cab 0 1px,transparent 1px 12px) center/100% 12px no-repeat}
+.t input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:26px;border-radius:13px;border:2px solid var(--n);background:var(--l) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' fill='none' stroke='%23131428' stroke-width='2'%3E%3Cpath d='M7 1 2 6l5 5M17 1l5 5-5 5'/%3E%3C/svg%3E") center/20px no-repeat}
+.t input::-moz-range-thumb{width:40px;height:22px;border-radius:13px;border:2px solid var(--n);background:var(--l)}
+.mi{display:none}
+.t>.lu{position:absolute;right:20px;bottom:14px;width:44px;height:44px;border:2px solid var(--n);border-radius:50%;background:#fff;display:grid;place-items:center}.a>.lu{right:auto;left:20px}.lu:hover{background:var(--l)}.lu svg{width:22px;height:22px}
+dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;color:var(--n);background:linear-gradient(#e6e7ec 1px,transparent 1px) 0 0/100% 60px,linear-gradient(90deg,#e6e7ec 1px,transparent 1px) 0 0/60px 100%,#f6f6f8}
+#zs{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#zs:active{cursor:grabbing}#zi{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
+#zb{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--n);border-radius:12px}#zb button,#zx{width:48px;height:44px;color:#fff;font-weight:700;font-size:22px;border-radius:8px;display:grid;place-items:center}#zb button:hover,#zx:hover{background:var(--l);color:var(--n)}#zb svg{width:22px;height:22px}
+#zx{position:absolute;right:16px;top:16px;background:var(--n)}#zt{position:absolute;left:24px;top:22px;pointer-events:none}#zt b{display:block;font-size:21px;line-height:1.1}#zt span{color:var(--g);font-weight:700;font-size:14px}
+.c{grid-area:c;padding:20px 18px;display:flex;flex-direction:column;justify-content:center;gap:18px}.hd{text-align:center}.hd h1{font-size:20px}.hd p{color:var(--g);font-weight:700;font-size:14px}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:3px}.sc button{display:grid;grid-template-columns:50px 1fr 54px;align-items:center;height:68px;color:#fff;font-size:21px;text-align:left;background:linear-gradient(90deg,var(--n) 40%,#2b2ff0);cursor:default}.sc img{height:38px;width:38px;object-fit:contain;justify-self:center}.sc b{height:100%;display:grid;place-items:center;background:var(--n);font-size:34px}
+#sa{grid-template-columns:54px 1fr 50px;text-align:right;background:linear-gradient(270deg,var(--n) 40%,#2b2ff0)}#sa b{order:-1}#sa img{order:2}
+details{border-block:1px solid var(--r)}summary{display:flex;justify-content:center;align-items:center;gap:8px;min-height:48px;font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary svg{width:14px;transition:transform .2s}[open] summary svg{transform:rotate(180deg)}
+.go{list-style:none;padding:0 0 12px}.go li{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:center;padding:4px 0;font-weight:600;line-height:1.2}.go i{font:800 13px Arq;text-align:center;background:#ecedf2;border-radius:4px;padding:4px 0}.go span{display:flex;gap:7px;align-items:center}.go .l{justify-content:flex-end;text-align:right}.go span svg{width:16px;height:16px;flex:none}.go small{white-space:nowrap;color:var(--g);font-size:13px;font-weight:500}
+.es{display:flex;align-items:center;justify-content:space-between;gap:12px}.es b{display:block;font-size:15px}.es span{color:var(--g)}.es img{width:92px}
+.k{grid-area:k;background:#e4e5eb;display:grid;grid-template-columns:1fr minmax(340px,410px) 1fr;padding:14px 24px 12px}.k>div{display:flex;justify-content:center;align-items:flex-end;gap:clamp(20px,5vw,76px)}.k img,.si{height:206px;width:auto}
+.si{width:70px!important;background:#aeb0c0;-webkit-mask:url(i/pal-l.webp) center/contain no-repeat;mask:url(i/pal-l.webp) center/contain no-repeat}.ar{display:flex;align-items:flex-end;gap:12px}.ar p{padding-bottom:14px;font-weight:700;line-height:1.25}.ar small{display:block;font-size:13px;font-weight:500;color:var(--g)}
+footer{padding:12px 24px;font-size:13px;color:var(--g)}
+@media(max-width:1180px){.k img,.si{height:154px}.si{width:52px!important}}
+@media(max-width:900px){
+header{height:60px;padding:0 16px}header nav{display:none}main{display:flex;flex-direction:column;min-height:0}.c{display:contents}
+.hd{order:0;padding:12px 16px}.sc{order:1;gap:0;position:sticky;top:0;z-index:5}.sc button{height:60px;font-size:20px;cursor:pointer;border-bottom:5px solid var(--n)}.sc img{height:30px;width:30px}.sc b{font-size:28px}.sc [aria-pressed=true]{border-bottom-color:var(--l)}.sc [aria-pressed=false] :is(img,span){opacity:.6}
+details{order:2;border-top:0}.go{padding:0 12px 12px;font-size:14px}.go li{gap:6px}
+.t{order:3;height:min(128vw,530px)}[data-v=h] .t.a,[data-v=a] .t.h{display:none}.tt{padding:16px 16px 0;min-height:64px;align-items:flex-start}.a .tt{flex-direction:row;text-align:left}.tt img{display:none}.t.on .st{animation:en .35s ease-out}@keyframes en{from{transform:translateX(var(--d,60px));opacity:0}}
+.st{margin-top:0}.t>.lu,.a>.lu{left:auto;right:12px;bottom:12px}.t input{width:60%}.t>.mi{position:absolute;z-index:2;right:12px;top:12px;display:flex;flex-direction:column;align-items:center;width:92px;padding:6px 4px 8px;background:#fff;border:2px solid var(--n);border-radius:12px;font-weight:700;font-size:13px;line-height:1.1}.mi img{width:62px;height:58px;object-fit:contain}.mi span{display:flex;align-items:center;gap:5px}.mi svg{width:14px;height:14px;flex:none}.mi:active{background:var(--l)}
+.se{left:16px}
+.k{order:4;display:flex;justify-content:space-between;padding:14px 12px}.k>div{flex:2;gap:8px;align-items:flex-start;justify-content:space-around}.k>div:nth-child(2){flex:1.2}.k img,.si{height:122px}.si{width:42px!important}.ar{flex-direction:column;align-items:center;gap:6px}.ar p{padding:0;font-size:13px}.ar small{display:none}
+.es{order:5;padding:14px 16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}.t[data-so] input{visibility:hidden}.t[data-so] .st{cursor:zoom-in}</style></head><body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="#fff" stroke="#131428" stroke-width="2"/><path d="M12 7.4 16.4 10.6 14.7 15.8H9.3L7.6 10.6Z" fill="#131428"/><path d="M12 7.4V2M16.4 10.6l5.2-1.8M14.7 15.8l3.2 4.4M9.3 15.8l-3.2 4.4M7.6 10.6 2.4 8.8" stroke="#131428" stroke-width="1.8"/></symbol><symbol id="tr" viewBox="0 0 24 24" fill="none" stroke="#131428" stroke-width="3"><path d="M3 8h17l-5-5M21 16H4l5 5"/></symbol><symbol id="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"/></symbol><symbol id="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v5h5M5.5 10a8 8 0 1 1-1 5"/></symbol></svg>
+<header><a href="tabela.html" id="vo"><img src="i/kits.svg" alt="Kits do Brasileirão: voltar para a home"></a><nav aria-label="Seções"><b>Rodadas</b><span>Camisas</span><span>Clubes</span></nav></header>
+<main>
+<section class="t h" data-n="1"><div class="tt"><img src="i/pal.svg" alt=""><div><h2>Palmeiras</h2><span>ESPECIAL</span></div></div><button class="mi" id="ma" aria-label="Ver a camisa do Remo"><img src="f/2-mini.webp" alt=""><span><svg><use href="#tr"/></svg>Remo</span></button>
+<div class="st" aria-hidden="true"><canvas width="900" height="900"></canvas><img class="se" src="i/selo.webp" alt=""></div><input id="g1" type="range" min="0" max="95" value="48" aria-label="Girar a camisa do Palmeiras"><button class="lu" type="button" aria-label="Ampliar a camisa do Palmeiras"><svg><use href="#lu"/></svg></button></section>
+<section class="c"><div class="hd"><h1>RODADA 34</h1><p>QUI • 05/NOV/26 • 19H30</p></div>
+<div class="sc x"><button id="sh" type="button"><img src="i/pal.svg" alt=""><span>PAL</span><b>6</b></button><button id="sa" type="button"><img src="i/rem.svg" alt=""><span>REM</span><b>1</b></button></div>
+<details id="dg"><summary>Gols <svg viewBox="0 0 14 9" fill="none" stroke="#131428" stroke-width="2.4"><path d="m1 1 6 6 6-6"/></svg></summary><ol class="go" id="go"></ol></details>
+<div class="es"><div><b class="x">Nubank Parque</b><span>São Paulo/SP</span></div><img src="i/estadio.png" alt=""></div></section>
+<section class="t a" data-n="2"><div class="tt"><img src="i/rem.svg" alt=""><div><h2>Remo</h2><span>RESERVA</span></div></div><button class="mi" id="mh" aria-label="Ver a camisa do Palmeiras"><img src="f/1-mini.webp" alt=""><span><svg><use href="#tr"/></svg>Palmeiras</span></button>
+<div class="st" aria-hidden="true"><canvas width="900" height="900"></canvas></div><input id="g2" type="range" min="0" max="95" value="48" aria-label="Girar a camisa do Remo"><button class="lu" type="button" aria-label="Ampliar a camisa do Remo"><svg><use href="#lu"/></svg></button></section>
+<section class="k" aria-label="Uniformes completos"><div><img src="i/pal-l.webp" alt="Uniforme de linha do Palmeiras"><img src="i/pal-g.webp" alt="Uniforme de goleiro do Palmeiras"></div><div><div class="ar"><div class="si"></div><p>Arbitragem<small>Wilton Pereira Sampaio (GO)</small><small>Uniforme a incluir</small></p></div></div><div><img src="i/rem-g.webp" alt="Uniforme de goleiro do Remo"><img src="i/rem-l.webp" alt="Uniforme de linha do Remo"></div></section>
+</main>
+<dialog id="zo" aria-labelledby="zn"><div id="zs"><img id="zi" alt=""></div><div id="zt"><b class="x" id="zn"></b><span id="zk"></span></div><button id="zx" type="button" aria-label="Fechar">✕</button>
+<div id="zb"><button id="ze" type="button" aria-label="Girar para a esquerda"><svg><use href="#gl"/></svg></button><button id="zm" type="button" aria-label="Diminuir">−</button><button id="zp" type="button" aria-label="Aumentar">+</button><button id="zd" type="button" aria-label="Girar para a direita"><svg style="transform:scaleX(-1)"><use href="#gl"/></svg></button></div></dialog><footer>Protótipo. Toque no logo para voltar à home.</footer>
+<script src="camisa2d.js"></script>
+<script>{
+const MODO={"#carta":"carta","#curvada":"volume"}[location.hash];
+const $=i=>document.getElementById(i),N=96,F=720,H=document.documentElement,M=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sel=(v,an)=>{H.dataset.v=v;$('sh').setAttribute('aria-pressed',v=='h');$('sa').setAttribute('aria-pressed',v=='a');document.querySelectorAll('.t').forEach(t=>{t.classList.toggle('on',!!an&&t.classList.contains(v));t.style.setProperty('--d',v=='a'?'70px':'-70px')})};sel('h');setTimeout(()=>parent.postMessage({pagina:'jogo.html'},'*'));$('vo').onclick=e=>{if(history.length>1&&/(tabela|vitrine|arara)\.html/.test(document.referrer)){e.preventDefault();history.back()}};if(MODO)document.querySelectorAll('.mi img').forEach(i=>i.src=i.getAttribute('src').replace('f/','d/'));
+$('sh').onclick=$('mh').onclick=()=>sel('h',1);$('sa').onclick=$('ma').onclick=()=>sel('a',1);
+const B='<svg aria-hidden="true"><use href="#ball"/></svg>',G=[['h',"3'",'Jhon Arias'],['h',"13'",'Jhon Arias'],['h',"20'",'Mauricio'],['h',"36'",'Marcelinho','contra'],['a',"45+1'",'Zé Welison'],['h',"54'",'Flaco López'],['h',"79'",'Felipe Anderson']];
+const gols=G=>$('go').innerHTML=G.map(g=>{const n=`<div>${g[2]}${g[3]?` <small>(${g[3]})</small>`:''}</div>`;return`<li><span class="l">${g[0]=='h'?B+n:''}</span><i>${g[1]}</i><span>${g[0]=='a'?n+B:''}</span></li>`}).join('');gols(G);
+// prévia do painel: recebe os dados do jogo e redesenha esta mesma página
+const TR={};addEventListener('message',e=>{const d=e.data&&e.data.jogo;if(!d||e.source!==parent)return;
+ document.querySelector('.hd h1').textContent='RODADA '+d.rodada;document.querySelector('.hd p').textContent=d.quando;$('dg').hidden=!d.gols.length;gols(d.gols.map(g=>[g[0],esc(g[1]),esc(g[2]),g[3]]));
+ const es=document.querySelector('.es');es.hidden=!d.est[0];es.querySelector('b').textContent=d.est[0];es.querySelector('span').textContent=d.est[1];es.querySelector('img').hidden=!/Nubank/.test(d.est[0]);
+ const ar=document.querySelectorAll('.ar small');ar[0].textContent=d.arb||'';ar[0].hidden=!d.arb;ar[1].hidden=true;const si=document.querySelector('.si');si.hidden=!d.ref;document.querySelector('.ar').hidden=!d.arb&&!d.ref;document.querySelector('.k').hidden=!(d.arb||d.ref||d.a.l||d.a.k||d.b.k||d.b.l);if(d.ref){si.style.cssText='background:url('+d.ref+') center/contain no-repeat;-webkit-mask:none;mask:none'}else si.style.cssText='';
+ const K=document.querySelectorAll('.k img');[[0,d.a.l],[1,d.a.k],[2,d.b.k],[3,d.b.l]].forEach(([i,u])=>{K[i].hidden=!u;if(u)K[i].src=u});
+ [['a','.t.h','#sh'],['b','.t.a','#sa']].forEach(([k,t,s])=>{const o=d[k],T=document.querySelector(t);T.querySelector('.tt span').textContent=o.tipo;document.querySelector(s+' b').textContent=d.fim?o.g:'–';let se=T.querySelector('.se');if(!se){se=document.querySelector('.se').cloneNode();T.querySelector('.st').append(se)}se.hidden=o.tipo!='ESPECIAL';const F=o.f||'d/vazia.webp',u=[F,o.c||F];if(!o.c!=('so' in T.dataset)){T.toggleAttribute('data-so',!o.c);T.zera&&T.zera()}if(TR[k]!=u.join()&&T.troca){TR[k]=u.join();T.troca(...u)}});
+});const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+// zoom: abre o ângulo atual em alta (1800 px); arrastar move, roda ou pinça amplia
+const Z=(()=>{const D=$('zo'),S=$('zs'),I=$('zi');let id,an,alta,z,mn,mx,X,Y,pt=new Map,ds=0,back=()=>{};
+ const lim=()=>{const w=S.clientWidth,h=S.clientHeight,q=1800*z,f=(p,v)=>q<=v?(v-q)/2:Math.min(v*.35,Math.max(v*.65-q,p));X=f(X,w);Y=f(Y,h);I.style.transform=`translate(${X}px,${Y}px) scale(${z})`};
+ const to=(k,cx=S.clientWidth/2,cy=S.clientHeight/2)=>{const n=Math.min(mx,Math.max(mn,k));X=cx-(cx-X)*n/z;Y=cy-(cy-Y)*n/z;z=n;lim()};
+ const show=()=>{if(alta){I.src=alta(an);return}const a=an,m=new Image;m.onload=()=>{if(a==an)I.src=m.src};m.src=`z/${id}-${an}.webp`};
+ let so=false;const turn=d=>{if(so)return;an=(an+d+16)%16;show()};
+ $('ze').onclick=()=>turn(-1);$('zd').onclick=()=>turn(1);$('zp').onclick=()=>to(z*1.4);$('zm').onclick=()=>to(z/1.4);$('zx').onclick=()=>D.close();D.onclose=()=>back(an*6);
+ D.addEventListener('keydown',e=>{const k={ArrowLeft:()=>turn(-1),ArrowRight:()=>turn(1),'+':()=>to(z*1.4),'=':()=>to(z*1.4),'-':()=>to(z/1.4)}[e.key];if(k){e.preventDefault();k()}});
+ S.addEventListener('wheel',e=>{e.preventDefault();to(z*Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+ S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);ds=0});
+ S.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==1){X+=dx;Y+=dy;lim()}else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ds)to(z*d/ds,(a[0]+b[0])/2,(a[1]+b[1])/2);ds=d}});
+ for(const t of['pointerup','pointercancel'])S.addEventListener(t,e=>{pt.delete(e.pointerId);ds=0});
+ addEventListener('resize',()=>D.open&&lim());
+ return(o,cb)=>{so=!!o.so;$('ze').hidden=$('zd').hidden=so;id=o.id;alta=o.alta;an=Math.round(o.pos/6)%16;back=cb;$('zn').textContent=o.n;$('zk').textContent=o.k;I.src=o.src;I.style.width=I.style.height='1800px';D.showModal();const w=S.clientWidth,h=S.clientHeight;mn=Math.min(w,h)/1800*.92;mx=Math.max(1.3,mn*2);z=Math.max(mn,Math.min(mx,o.w*2.2/1800));X=w/2-o.fx*1800*z;Y=h/2-o.fy*1800*z;lim();show()}})();
+document.querySelectorAll('.t').forEach(s=>{
+ const id=s.dataset.n,cv=s.querySelector('canvas'),C2=MODO&&camisa2d(cv,`d/${id}-f.webp`,`d/${id}-c.webp`,MODO,()=>{if(!M)setTimeout(()=>hint(),300)}),x=C2?null:cv.getContext('2d'),R=s.querySelector('input'),S=s.querySelector('.st'),im=[];
+ let pos=0,to=0,drawn=-1,down=false,lx=0,sx=0,sy=0,v=0,raf=0,all=false,touched=false;
+ s.troca=C2&&C2.troca;s.zera=()=>{touched=true;v=0;pos=to=0;drawn=-1;draw()};const mod=i=>((Math.round(i)%N)+N)%N;
+ const draw=()=>{const w=mod(pos);let b=-1;if(C2)C2.desenha(pos/N*Math.PI*2);else for(let d=0;d<=N/2&&b<0;d++)for(const j of[mod(w+d),mod(w-d)])if(im[j]){b=j;break}
+  if(b>=0&&b!==drawn){const f=im[b];x.clearRect(0,0,900,900);x.drawImage(f.m,f.x,f.y,f.s,f.s,0,0,900,900);drawn=b}
+  R.value=(w+N/2)%N;const g=w*360/N;R.setAttribute('aria-valuetext',g>90&&g<270?'costas':'frente')};
+ // a camisa persegue o dedo com um leve atraso, o que esconde os degraus entre os quadros
+ const tick=()=>{if(!down){to+=v;v*=.93}pos+=(to-pos)*(M?1:.28);draw();raf=Math.abs(to-pos)>.05||Math.abs(v)>.02||down?requestAnimationFrame(tick):0};
+ const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+ const load=q=>new Promise(r=>{const m=new Image;m.onload=async()=>{try{await m.decode()}catch{}for(let c=0;c<12;c++)im[q+c*8]={m,x:c%4*F,y:(c/4|0)*F,s:F};drawn=-1;draw();r()};m.onerror=r;m.src=`f/${id}-${q}.webp`});
+ const m0=new Image;if(!C2)m0.onload=()=>{if(!im[0]){im[0]={m:m0,x:0,y:0,s:1000};draw()}};if(!C2)m0.src=`f/${id}-frente.webp`;
+ const hint=()=>{if(touched||M)return;const t0=performance.now();const q=n=>{const t=Math.min(1,(n-t0)/1400);if(touched)return;pos=to=Math.sin(t*Math.PI*2)*9*(1-t);draw();if(t<1)requestAnimationFrame(q)};requestAnimationFrame(q)};
+ const rest=async()=>{if(all||C2)return;all=true;await load(0);await load(4);hint();for(const q of[2,6,1,5,3,7])await load(q)};
+ S.addEventListener('pointerdown',e=>{if(e.button)return;touched=down=true;v=0;to=pos;sx=lx=e.clientX;sy=e.clientY;S.setPointerCapture(e.pointerId);rest();run()});
+ S.addEventListener('pointermove',e=>{if(!down||'so' in s.dataset)return;const d=(e.clientX-lx)/Math.min(S.clientWidth,560)*N*.75;lx=e.clientX;to+=d;v=v*.5+d*.5});
+ const zoom=(fx,fy)=>{touched=true;v=0;to=pos;Z({so:'so' in s.dataset,id,pos:mod(pos),fx,fy,w:Math.min(S.clientWidth,S.clientHeight),src:C2?C2.foto(pos/N*Math.PI*2,900):cv.toDataURL(),alta:C2&&(a=>C2.foto(a*Math.PI/8,1800)),n:s.querySelector('h2').textContent,k:s.querySelector('.tt span').textContent},p=>{let d=p-mod(to);d-=Math.round(d/N)*N;pos=to+=d;draw()})};
+ s.querySelector('.lu').onclick=()=>zoom(.5,.42);
+ const up=e=>{if(down&&e.type=='pointerup'&&Math.hypot(e.clientX-sx,e.clientY-sy)<6){down=false;v=0;const q=cv.getBoundingClientRect(),m=Math.min(q.width,q.height),fx=(e.clientX-q.left-(q.width-m)/2)/m,fy=(e.clientY-q.top-(q.height-m)/2)/m;if(fx>.02&&fx<.98&&fy>.02&&fy<.98)zoom(fx,fy);return}down=false;v=M?0:Math.max(-2.2,Math.min(2.2,v))};S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
+ R.addEventListener('input',()=>{touched=true;v=0;rest();const w=(+R.value+N/2)%N;let d=w-mod(to);d-=Math.round(d/N)*N;to+=d;run()});
+ const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();setTimeout(rest,300)}},{rootMargin:'200px'});io.observe(s);
+});
+}</script></body></html>

@@ -1,0 +1,21 @@
+@font-face{font-family:Arq;src:url(i/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:light;--n:#131428;--l:#c7ff00;--b:#2b2ff0;--g:#5b5d70;--r:#d9dae1}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:#fff;color:var(--n);font:500 15px/1.35 Arq,Arial,sans-serif;overflow-x:clip}
+h1,h2,.x{font-stretch:125%;font-weight:800;line-height:1.05}button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+header{display:flex;align-items:center;gap:28px;height:68px;padding:0 24px;border-bottom:1px solid var(--r);background:#fff}header img{height:42px;display:block}header nav{display:flex;gap:22px;color:var(--g)}header nav b{color:var(--n);box-shadow:0 3px 0 var(--l)}
+.q{background-color:#f3f3f6;background-image:linear-gradient(#e3e4ea 1px,transparent 1px),linear-gradient(90deg,#e3e4ea 1px,transparent 1px);background-size:60px 60px}
+/* placar da marca */
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:3px;color:#fff}.pl span{display:grid;grid-template-columns:1fr auto;align-items:center;height:var(--h,44px);background:linear-gradient(90deg,var(--n) 45%,var(--b));font-size:calc(var(--h,44px)*.36);padding-left:.8em}.pl span+span{grid-template-columns:auto 1fr;text-align:right;background:linear-gradient(270deg,var(--n) 45%,var(--b));padding:0 .8em 0 0}
+.pl b{height:100%;min-width:calc(var(--h,44px)*.95);display:grid;place-items:center;background:var(--n);font-size:1.45em;font-weight:800}
+/* camisa que vira como carta */
+.ca{display:block;position:relative;aspect-ratio:2778/2500;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}.ca img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ca img+img{transform:rotateY(180deg)}
+.pe{display:block;perspective:900px}
+/* seletor de rodada */
+.ro{display:flex;align-items:center;gap:10px}.ro button{width:48px;height:48px;border:2px solid var(--n);border-radius:50%;display:grid;place-items:center}.ro button:hover{background:var(--l)}.ro svg{width:20px;height:20px}
+.bt{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 24px;background:var(--l);color:var(--n);font-weight:800;border-radius:8px}.bt:hover{background:var(--n);color:#fff}
+#av{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--n);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;width:max-content;max-width:calc(100% - 32px);z-index:50}
+footer{padding:16px 24px 22px;font-size:13px;color:var(--g)}
+@media(max-width:900px){header{height:60px;padding:0 16px}header nav{display:none}header img{height:38px}footer{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

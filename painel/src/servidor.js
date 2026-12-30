@@ -1,0 +1,154 @@
+// Servidor do painel. Sem framework: o Node já traz o necessário.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { config } from './config.js';
+import { abreBanco } from './db.js';
+import * as auth from './auth.js';
+
+const PUBLICO = fileURLToPath(new URL('../publico/', import.meta.url));
+const TIPOS = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
+};
+const SEGURANCA = {
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'same-origin',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'X-Robots-Tag': 'noindex, nofollow',
+};
+const LIMITE_JSON = 64 * 1024;
+
+export function criaServidor(db, cfg = config) {
+  const COOKIE = cfg.https ? '__Host-kits' : 'kits_sessao';
+  const base = cfg.base;
+
+  const responde = (res, status, corpo, tipo, extra = {}) => {
+    res.writeHead(status, { ...SEGURANCA, 'Content-Type': tipo, 'Cache-Control': 'no-store', ...extra });
+    res.end(corpo);
+  };
+  const json = (res, status, obj, extra) => responde(res, status, JSON.stringify(obj), 'application/json; charset=utf-8', extra);
+  const vai = (res, para) => responde(res, 303, '', 'text/plain', { Location: base + para });
+
+  const cookie = (valor, segundos) =>
+    `${COOKIE}=${valor}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${segundos}${cfg.https ? '; Secure' : ''}`;
+  const leCookie = (req) => {
+    for (const parte of String(req.headers.cookie || '').split(';')) {
+      const [k, ...v] = parte.trim().split('=');
+      if (k === COOKIE) return v.join('=');
+    }
+    return '';
+  };
+
+  // Atrás do Traefik, o IP do visitante é o último da lista X-Forwarded-For (o que o próprio Traefik anotou).
+  const ipDe = (req) => {
+    if (cfg.confiaProxy) {
+      const lista = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+      if (lista.length) return lista.at(-1);
+    }
+    return (req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+  };
+
+  // Pedidos que mudam algo só valem vindos do próprio painel (protege contra sites de terceiros).
+  const mesmaOrigem = (req) => {
+    const origem = req.headers.origin;
+    const host = (cfg.confiaProxy && req.headers['x-forwarded-host']) || req.headers.host;
+    if (!origem || !host) return false;
+    try { return new URL(origem).host === host; } catch { return false; }
+  };
+
+  const leJson = (req) => new Promise((ok, falha) => {
+    if (!String(req.headers['content-type'] || '').startsWith('application/json')) return falha(Object.assign(new Error('Formato inválido.'), { status: 415 }));
+    let tam = 0; const partes = [];
+    req.on('data', (c) => {
+      tam += c.length;
+      if (tam > LIMITE_JSON) { falha(Object.assign(new Error('Pedido grande demais.'), { status: 413 })); req.destroy(); return; }
+      partes.push(c);
+    });
+    req.on('end', () => {
+      try { ok(JSON.parse(Buffer.concat(partes).toString('utf8') || '{}')); }
+      catch { falha(Object.assign(new Error('Formato inválido.'), { status: 400 })); }
+    });
+    req.on('error', falha);
+  });
+
+  const arquivo = (res, rel, cache) => {
+    const caminho = path.resolve(PUBLICO, '.' + path.posix.normalize('/' + rel));
+    if (!caminho.startsWith(PUBLICO)) return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
+    fs.readFile(caminho, (e, dados) => {
+      if (e) return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
+      responde(res, 200, dados, TIPOS[path.extname(caminho)] || 'application/octet-stream', cache ? { 'Cache-Control': 'private, max-age=300' } : {});
+    });
+  };
+
+  async function trata(req, res) {
+    const url = new URL(req.url, 'http://painel');
+    let p = url.pathname;
+    if (base) {
+      if (p === base) return vai(res, '/');
+      if (!p.startsWith(base + '/')) return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
+      p = p.slice(base.length);
+    }
+    const m = req.method;
+    const leitura = m === 'GET' || m === 'HEAD';
+    if (!leitura && !mesmaOrigem(req)) return json(res, 403, { erro: 'Pedido recusado: origem desconhecida.' });
+
+    if (leitura && p.startsWith('/publico/')) return arquivo(res, p.slice('/publico/'.length), true);
+
+    const sessao = auth.leSessao(db, leCookie(req));
+
+    if (leitura && p === '/entrar') return sessao ? vai(res, '/') : arquivo(res, 'entrar.html');
+    if (leitura && p === '/') return sessao ? arquivo(res, 'painel.html') : vai(res, '/entrar');
+
+    if (m === 'POST' && p === '/api/entrar') {
+      const corpo = await leJson(req);
+      const ip = ipDe(req);
+      const email = String(corpo.email || '').trim().toLowerCase().slice(0, 254);
+      const s = auth.espera(db, ip, email);
+      if (s) return json(res, 429, { erro: `Muitas tentativas erradas. Tente de novo em ${Math.ceil(s / 60)} min.` }, { 'Retry-After': String(s) });
+      const u = await auth.confereLogin(db, email, corpo.senha);
+      auth.registraTentativa(db, ip, email, !!u);
+      if (!u) return json(res, 401, { erro: 'E-mail ou senha incorretos.' });
+      const token = auth.criaSessao(db, u.id, ip, req.headers['user-agent']);
+      return json(res, 200, { ok: true }, { 'Set-Cookie': cookie(token, auth.DIAS_SESSAO * 86400) });
+    }
+
+    if (p.startsWith('/api/')) {
+      if (!sessao) return json(res, 401, { erro: 'Sua sessão terminou. Entre de novo.' });
+      if (m === 'GET' && p === '/api/eu') return json(res, 200, { email: sessao.email });
+      if (m === 'GET' && p === '/api/aparelhos') return json(res, 200, { aparelhos: auth.aparelhos(db, sessao.usuarioId, sessao.chave) });
+      if (m === 'POST' && p === '/api/sair') {
+        auth.encerraSessao(db, sessao.chave);
+        return json(res, 200, { ok: true }, { 'Set-Cookie': cookie('', 0) });
+      }
+      if (m === 'POST' && p === '/api/sair-de-todos') {
+        auth.encerraTodas(db, sessao.usuarioId);
+        return json(res, 200, { ok: true }, { 'Set-Cookie': cookie('', 0) });
+      }
+      return json(res, 404, { erro: 'Não encontrado.' });
+    }
+
+    return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
+  }
+
+  return http.createServer((req, res) => {
+    trata(req, res).catch((e) => {
+      const status = e.status || 500;
+      if (status === 500) console.error(e);
+      if (!res.headersSent) json(res, status, { erro: status === 500 ? 'Algo deu errado no servidor.' : e.message });
+    });
+  });
+}
+
+// Rodando direto (npm start): abre o banco e escuta na porta.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const db = abreBanco(path.join(config.dados, 'kits.db'));
+  const temUsuario = db.prepare('SELECT count(*) AS n FROM usuarios').get().n > 0;
+  criaServidor(db).listen(config.porta, () => {
+    console.log(`Painel em http://localhost:${config.porta}${config.base}/`);
+    if (!temUsuario) console.log('Ainda não há usuário. Crie com: npm run senha -- seu@email.com');
+  });
+}
