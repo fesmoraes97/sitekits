@@ -18,7 +18,8 @@ export async function editor(id) {
     data: j.data, hora: j.hora, estadio: j.estadio, cidade: j.cidade, rodada: j.rodada, grupo: j.grupo,
     mandante_id: j.mandante_id, visitante_id: j.visitante_id, mandante_rotulo: j.mandante_rotulo, visitante_rotulo: j.visitante_rotulo,
   };
-  let mexeu = false;
+  let mexeu = false, cel = false;
+  onresize = () => mede();
   const mata = ehMata(j.fase);
   const nome = (l) => j[l]?.nome || E[`${l}_rotulo`] || (l === 'mandante' ? 'Mandante' : 'Visitante');
   const versaoPorId = (l, vid) => j.acervo[l].flatMap((c) => c.versoes.map((v) => ({ ...v, camisa: c }))).find((v) => v.id === vid);
@@ -108,14 +109,24 @@ export async function editor(id) {
       </div><label style="padding-top:12px">Árbitro<input name="arbitro" value="${h(E.arbitro)}" placeholder="Nome (UF)"></label>
       ${j.situacao !== 'no_ar' ? '<p style="padding-top:14px"><button class="lk pe" id="ex" type="button">Excluir este jogo</button></p>' : ''}</section>
     </div>
-    <div class="pv"><div class="fa"><div id="fl"></div><div class="ro2">
+    <div class="pv"><div class="h"><strong>Prévia${mexeu ? ' (do que já foi salvo)' : ''}</strong><div class="tg"><button id="t1" type="button" aria-pressed="${!cel}">Desktop</button><button id="t2" type="button" aria-pressed="${cel}">Celular</button></div></div>
+    <div class="w"><iframe title="Prévia da página do jogo" src="previa/jogo/${id}"></iframe></div><div class="fa"><div id="fl"></div><div class="ro2">
       ${j.situacao === 'no_ar' ? '<button class="b2" id="tr" type="button">Tirar do ar</button><button class="bt" id="sv" type="button">Salvar</button>'
         : '<button class="b2" id="sv" type="button">Salvar rascunho</button><button class="bt" id="pb" type="button">Publicar</button>'}
-    </div></div>
-    <p class="nt" style="padding-top:10px">A prévia da página do jogo entra aqui junto com o site.</p></div></div>`;
+    </div></div></div></div>`;
     liga();
     muda();
+    mede();
     scrollTo(0, y);
+  }
+
+  // prévia: a página do jogo em tamanho real (1440 ou 390 de largura), reduzida para caber
+  function mede() {
+    const w = $('.pv .w'); if (!w) return;
+    const i = w.firstElementChild, [a, b] = cel ? [390, 844] : [1440, 900];
+    $('#t1').setAttribute('aria-pressed', !cel); $('#t2').setAttribute('aria-pressed', cel);
+    w.style.width = cel ? 'min(100%,320px)' : '100%'; w.style.margin = '0 auto';
+    const z = w.clientWidth / a; w.style.height = b * z + 'px'; i.style.width = a + 'px'; i.style.height = b + 'px'; i.style.transform = `scale(${z})`;
   }
 
   function muda() {
@@ -188,6 +199,8 @@ export async function editor(id) {
       aviso(nao.length ? `${n} no lugar. Não reconheci: ${nao.join(', ')}` : `${n} ${n === 1 ? 'imagem' : 'imagens'} no lugar.`);
     });
 
+    $('#t1').onclick = () => { cel = false; mede(); };
+    $('#t2').onclick = () => { cel = true; mede(); };
     const pb = $('#pb'), sv = $('#sv'), tr = $('#tr');
     const envia = (acao) => async () => {
       try {

@@ -8,11 +8,12 @@ import { abreBanco } from './db.js';
 import * as auth from './auth.js';
 import { criaApi } from './api.js';
 import { criaImagens } from './imagens.js';
+import { criaGerador, ASSETS } from './site/gera.js';
 
 const PUBLICO = fileURLToPath(new URL('../publico/', import.meta.url));
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
 };
 const SEGURANCA = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
@@ -29,6 +30,14 @@ export function criaServidor(db, cfg = config) {
   const base = cfg.base;
   const img = criaImagens(db, cfg.dados);
   const trataApi = criaApi(db, img);
+  const site = criaGerador(db, img, cfg);
+  site.agenda(0);
+  // uma vez por dia (horário de Brasília) o site é refeito: destaque da home e contagem de dias dependem da data
+  let dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  setInterval(() => {
+    const d = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    if (d !== dia) { dia = d; site.agenda(0); }
+  }, 10 * 60 * 1000).unref();
 
   const responde = (res, status, corpo, tipo, extra = {}) => {
     res.writeHead(status, { ...SEGURANCA, 'Content-Type': tipo, 'Cache-Control': 'no-store', ...extra });
@@ -136,8 +145,20 @@ export function criaServidor(db, cfg = config) {
       return json(res, 200, { ok: true }, { 'Set-Cookie': cookie(token, auth.DIAS_SESSAO * 86400) });
     }
 
+    // prévia da página do jogo, dentro do editor (só para quem está logado)
+    if (leitura && p.startsWith('/previa/')) {
+      if (!sessao) return responde(res, 401, 'Entre no painel.', 'text/plain; charset=utf-8');
+      const pj = /^\/previa\/jogo\/(\d+)$/.exec(p), pa = /^\/previa\/a\/([\w.-]+)$/.exec(p);
+      const moldura = { 'Content-Security-Policy': SEGURANCA['Content-Security-Policy'].replace("frame-ancestors 'none'", "frame-ancestors 'self'"), 'X-Frame-Options': 'SAMEORIGIN' };
+      if (pj) { const html = site.previaJogo(pj[1]); return html ? responde(res, 200, html, 'text/html; charset=utf-8', moldura) : responde(res, 404, 'Jogo não encontrado', 'text/plain; charset=utf-8'); }
+      if (pa && fs.existsSync(path.join(ASSETS, pa[1]))) return responde(res, 200, fs.readFileSync(path.join(ASSETS, pa[1])), TIPOS[path.extname(pa[1])] || 'application/octet-stream', { 'Cache-Control': 'private, max-age=300' });
+      return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
+    }
+
     if (p.startsWith('/api/')) {
       if (!sessao) return json(res, 401, { erro: 'Sua sessão terminou. Entre de novo.' });
+      if (m === 'GET' && p === '/api/site') return json(res, 200, site.estado());
+      if (m === 'POST' && p === '/api/site/gerar') { site.agenda(0); return json(res, 200, { ok: true }); }
       if (m === 'GET' && p === '/api/eu') return json(res, 200, { email: sessao.email });
       if (m === 'GET' && p === '/api/aparelhos') return json(res, 200, { aparelhos: auth.aparelhos(db, sessao.usuarioId, sessao.chave) });
       if (m === 'POST' && p === '/api/sair') {
@@ -162,6 +183,8 @@ export function criaServidor(db, cfg = config) {
       };
       const r = await trataApi(c);
       if (!r.achou) return json(res, 404, { erro: 'Não encontrado.' });
+      // qualquer mudança nos cadastros refaz o site (envio de imagem sozinho não muda nada)
+      if (m !== 'GET' && p !== '/api/imagens' && !p.includes('/planilha') || (p.includes('/planilha') && c.query.get('confirmar') === '1')) site.agenda();
       if (!respondido) return json(res, 200, r.resposta ?? { ok: true });
       return;
     }
