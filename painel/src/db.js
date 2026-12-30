@@ -13,8 +13,15 @@ export function abreBanco(arquivo) {
   return db;
 }
 
+// As migrações rodam com a checagem de vínculos desligada (para poder refazer uma tabela sem apagar
+// o que depende dela) e conferem os vínculos no fim, antes de confirmar.
 function migra(db) {
   db.exec('CREATE TABLE IF NOT EXISTS migracoes (nome TEXT PRIMARY KEY, aplicada TEXT NOT NULL)');
+  db.exec('PRAGMA foreign_keys = OFF');
+  try { aplica(db); } finally { db.exec('PRAGMA foreign_keys = ON'); }
+}
+
+function aplica(db) {
   const feitas = new Set(db.prepare('SELECT nome FROM migracoes').all().map((r) => r.nome));
   const arquivos = fs.readdirSync(PASTA_MIGRACOES).filter((f) => f.endsWith('.sql')).sort();
   for (const nome of arquivos) {
@@ -23,6 +30,8 @@ function migra(db) {
     db.exec('BEGIN');
     try {
       db.exec(sql);
+      const quebrados = db.prepare('PRAGMA foreign_key_check').all();
+      if (quebrados.length) throw new Error(`vínculos quebrados em ${quebrados[0].table}`);
       db.prepare('INSERT INTO migracoes (nome, aplicada) VALUES (?, ?)').run(nome, new Date().toISOString());
       db.exec('COMMIT');
     } catch (e) {

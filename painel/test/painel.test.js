@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { abreBanco } from '../src/db.js';
 import * as auth from '../src/auth.js';
 import { criaServidor } from '../src/servidor.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const banco = () => abreBanco(':memory:');
 
@@ -39,7 +42,7 @@ test('limite: 5 erros do mesmo IP bloqueiam; acerto libera', () => {
 async function servidorDeTeste() {
   const db = banco();
   db.prepare('INSERT INTO usuarios (email, senha) VALUES (?, ?)').run('dono@kits.com', await auth.embaralhaSenha('senha-certa-123'));
-  const srv = criaServidor(db, { base: '', https: false, confiaProxy: false });
+  const srv = criaServidor(db, { base: '', https: false, confiaProxy: false, dados: fs.mkdtempSync(path.join(os.tmpdir(), 'kits-')) });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const raiz = `http://127.0.0.1:${srv.address().port}`;
   const post = (p, corpo, extra = {}) => fetch(raiz + p, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json', Origin: raiz, ...extra }, body: JSON.stringify(corpo) });

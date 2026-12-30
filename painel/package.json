@@ -2,11 +2,18 @@
   "name": "kits-painel",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node src/servidor.js",
     "dev": "node --watch src/servidor.js",
     "senha": "node src/cli.js senha",
     "teste": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "read-excel-file": "^9.3.34",
+    "sharp": "^0.35.6",
+    "svgo": "^4.1.0"
   }
 }

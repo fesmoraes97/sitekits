@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { abreBanco } from './db.js';
 import * as auth from './auth.js';
+import { criaApi } from './api.js';
+import { criaImagens } from './imagens.js';
 
 const PUBLICO = fileURLToPath(new URL('../publico/', import.meta.url));
 const TIPOS = {
@@ -13,7 +15,7 @@ const TIPOS = {
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
 };
 const SEGURANCA = {
-  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'same-origin',
@@ -25,6 +27,8 @@ const LIMITE_JSON = 64 * 1024;
 export function criaServidor(db, cfg = config) {
   const COOKIE = cfg.https ? '__Host-kits' : 'kits_sessao';
   const base = cfg.base;
+  const img = criaImagens(db, cfg.dados);
+  const trataApi = criaApi(db, img);
 
   const responde = (res, status, corpo, tipo, extra = {}) => {
     res.writeHead(status, { ...SEGURANCA, 'Content-Type': tipo, 'Cache-Control': 'no-store', ...extra });
@@ -75,9 +79,25 @@ export function criaServidor(db, cfg = config) {
     req.on('error', falha);
   });
 
+  // Corpo cru (imagens, planilhas), com limite de tamanho.
+  const leBruto = (req, limite) => new Promise((ok, falha) => {
+    const declarado = Number(req.headers['content-length'] || 0);
+    if (declarado > limite) { req.resume(); return falha(Object.assign(new Error(`Arquivo grande demais (máximo ${Math.round(limite / 1048576)} MB).`), { status: 413 })); }
+    let tam = 0; const partes = [];
+    req.on('data', (c) => {
+      tam += c.length;
+      if (tam > limite) { falha(Object.assign(new Error(`Arquivo grande demais (máximo ${Math.round(limite / 1048576)} MB).`), { status: 413 })); req.destroy(); return; }
+      partes.push(c);
+    });
+    req.on('end', () => ok(Buffer.concat(partes)));
+    req.on('error', falha);
+  });
+
+  // As regras de conteúdo valem no servidor e no navegador: o mesmo arquivo serve aos dois.
+  const COMPARTILHADOS = { 'js/regras.js': fileURLToPath(new URL('./regras.js', import.meta.url)) };
   const arquivo = (res, rel, cache) => {
-    const caminho = path.resolve(PUBLICO, '.' + path.posix.normalize('/' + rel));
-    if (!caminho.startsWith(PUBLICO)) return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
+    const caminho = COMPARTILHADOS[rel] || path.resolve(PUBLICO, '.' + path.posix.normalize('/' + rel));
+    if (!COMPARTILHADOS[rel] && !caminho.startsWith(PUBLICO)) return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
     fs.readFile(caminho, (e, dados) => {
       if (e) return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
       responde(res, 200, dados, TIPOS[path.extname(caminho)] || 'application/octet-stream', cache ? { 'Cache-Control': 'private, max-age=300' } : {});
@@ -128,7 +148,22 @@ export function criaServidor(db, cfg = config) {
         auth.encerraTodas(db, sessao.usuarioId);
         return json(res, 200, { ok: true }, { 'Set-Cookie': cookie('', 0) });
       }
-      return json(res, 404, { erro: 'Não encontrado.' });
+      let respondido = false;
+      const c = {
+        req, metodo: m, caminho: p, query: url.searchParams, sessao,
+        corpo: () => leJson(req),
+        bruto: (limite) => leBruto(req, limite),
+        envia: (status, corpo, tipo, extra) => { respondido = true; responde(res, status, corpo, tipo, extra); },
+        arquivo: (caminho, tipo, extra) => {
+          respondido = true;
+          res.writeHead(200, { ...SEGURANCA, 'Content-Type': tipo, ...extra });
+          fs.createReadStream(caminho).on('error', () => res.destroy()).pipe(res);
+        },
+      };
+      const r = await trataApi(c);
+      if (!r.achou) return json(res, 404, { erro: 'Não encontrado.' });
+      if (!respondido) return json(res, 200, r.resposta ?? { ok: true });
+      return;
     }
 
     return responde(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
