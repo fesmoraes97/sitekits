@@ -1,0 +1,66 @@
+# Site Kits do Brasileirão: painel e site público, como serviços SEPARADOS da retrospectiva (kits_kits).
+# Implantação: ./implantar.sh (constrói as imagens e sobe a pilha "sitekits"). Ver README, "Instalação".
+#
+# FASE PROVISÓRIA (agora):
+#   painel  https://kitsdobrasileirao.com/painel   (fica aí para sempre)
+#   site    https://kitsdobrasileirao.com/novo     (com noindex: o Google não mostra)
+# LANÇAMENTO: ver README, "Lançamento". Muda SITE_BASE, a regra do roteador do site e tira o noindex.
+version: "3.7"
+
+services:
+  painel:
+    image: sitekits-painel:${VERSAO:-latest}
+    networks: [KitsNet]
+    volumes:
+      - /root/kits-dados:/dados
+      - /root/kits-segredos:/segredos
+    environment:
+      DADOS: /dados
+      BASE: /painel
+      HTTPS: "1"
+      CONFIA_PROXY: "1"
+      SITE_BASE: /novo
+      ORIGEM: https://kitsdobrasileirao.com
+      INDEXAR: "0"
+      BACKUP_DESTINO: ${BACKUP_DESTINO:-}
+      RCLONE_CONFIG: /segredos/rclone.conf
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      update_config:
+        order: stop-first
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.sitekits-painel.rule=Host(`kitsdobrasileirao.com`) && PathPrefix(`/painel`)
+        - traefik.http.routers.sitekits-painel.entrypoints=websecure
+        - traefik.http.routers.sitekits-painel.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.sitekits-painel.service=sitekits-painel
+        - traefik.http.routers.sitekits-painel.middlewares=sitekits-noindex
+        - traefik.http.services.sitekits-painel.loadbalancer.server.port=3000
+        # o painel nunca deve aparecer no Google
+        - traefik.http.middlewares.sitekits-noindex.headers.customresponseheaders.X-Robots-Tag=noindex, nofollow
+
+  site:
+    image: sitekits-site:${VERSAO:-latest}
+    networks: [KitsNet]
+    volumes:
+      - /root/kits-dados:/dados:ro
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.sitekits-site.rule=Host(`kitsdobrasileirao.com`) && PathPrefix(`/novo`)
+        - traefik.http.routers.sitekits-site.entrypoints=websecure
+        - traefik.http.routers.sitekits-site.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.sitekits-site.service=sitekits-site
+        - traefik.http.routers.sitekits-site.middlewares=sitekits-tira-novo,sitekits-noindex
+        - traefik.http.middlewares.sitekits-tira-novo.stripprefix.prefixes=/novo
+        - traefik.http.services.sitekits-site.loadbalancer.server.port=80
+
+networks:
+  KitsNet:
+    name: KitsNet
+    external: true

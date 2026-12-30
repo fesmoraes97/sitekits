@@ -50,3 +50,30 @@ O acesso ao Drive fica num arquivo **fora do projeto e fora do git**: `/root/kit
 3. Cópia diária (`kits-AAAA-MM-DD.db.gz`): descompacte (`gunzip`) e coloque como `dados/kits.db`. As imagens já estão em `dados/originais`; se a VPS tiver sido perdida, baixe a pasta `imagens` do Drive para `dados/originais`.
    "Baixar tudo" (`.tar.gz`): `tar -xzf kits-backup-AAAA-MM-DD.tar.gz -C dados` repõe `kits.db` e `originais/`.
 4. Ligue o painel. Ele refaz o site sozinho.
+
+## Instalação (pilha `sitekits`, separada da retrospectiva)
+
+Arquivos: `docker-compose.yml` (os dois serviços e as regras do Traefik), `painel/Dockerfile`, `site/Dockerfile`, `implantar.sh`.
+
+| Serviço | Endereço | O que é |
+|---|---|---|
+| `sitekits_painel` | kitsdobrasileirao.com/painel | painel; gera o site e faz o backup |
+| `sitekits_site` | kitsdobrasileirao.com/novo (provisório, com noindex) | nginx com as páginas prontas |
+
+Pastas no servidor, fora do projeto e do git: `/root/kits-dados` (banco, imagens, site gerado, cópias) e `/root/kits-segredos` (acesso ao Drive). O Traefik dá prioridade à regra mais longa, então `/painel` e `/novo` vão para o site novo e todo o resto continua na retrospectiva, sem mexer nela.
+
+Primeira vez:
+1. **Snapshot da VPS** no painel da Hostinger.
+2. Opcional: levar os dados do ensaio (`dados/` do desenvolvimento) para a produção: `cp -a /root/site-kits/dados/. /root/kits-dados/ && chown -R 1000:1000 /root/kits-dados` (antes do passo 3).
+3. `./implantar.sh` (constrói as imagens e sobe a pilha; só aceita o que está no git).
+4. Criar o acesso: `docker exec -it $(docker ps -q -f name=sitekits_painel) npm run senha -- seu@email.com`
+5. Ligar o Drive (ver "Backup") e gravar o destino em `/root/kits-segredos/ambiente`: `BACKUP_DESTINO="drive:Kits do Brasileirão - backup"`; rodar `./implantar.sh` de novo.
+
+Atualizar depois: commit e `./implantar.sh`. Para voltar uma versão: `git checkout <versão anterior>` e `./implantar.sh`. Para tirar o site novo do ar sem tocar na retrospectiva: `docker stack rm sitekits` (os dados em `/root/kits-dados` ficam).
+
+## Lançamento (o site novo passa a ser a raiz do domínio)
+
+Com o ok do dono e snapshot antes:
+1. `docker-compose.yml` deste projeto: `SITE_BASE` vazio, `INDEXAR: "1"`; no roteador do site, regra `Host(`kitsdobrasileirao.com`) || Host(`www.kitsdobrasileirao.com`)`, sem `sitekits-tira-novo` e sem `sitekits-noindex` (o painel continua com noindex); redirecionar www para o domínio sem www.
+2. Retrospectiva: tirar o redirect `/` → `/retrospectiva-2026/` do nginx dela, trocar a regra do roteador para só `/retrospectiva-2026` e mudar o nome do serviço (decisão de 30/12/2026). O `robots.txt`, o `sitemap.xml` e o `favicon.ico` da raiz passam a ser do site novo.
+3. `./implantar.sh` e conferir: home, um jogo, a retrospectiva e o painel.

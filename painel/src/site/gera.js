@@ -84,6 +84,7 @@ export function criaGerador(db, img, cfg) {
     escreve('404.html', P.naoEncontrada(ctx));
     if (ctx.indexar && ctx.origem) {
       const urls = ['/', '/times/', '/sobre/', ...comps.map((c) => P.url.comp('', c)), ...comps.flatMap((c) => c.jogos.filter((j) => j.pub).map((j) => P.url.jogo('', j)))];
+      escreve('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${ctx.origem}${B}/sitemap.xml\n`);
       escreve('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${P.h(ctx.origem + B + u)}</loc></url>`).join('\n')}\n</urlset>\n`);
     }
 
