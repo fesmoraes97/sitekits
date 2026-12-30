@@ -3,7 +3,7 @@
 Arquivo de consulta com os uniformes de cada jogo. O Instagram (@kitsbrasileirao) é a versão pocket; o site é a completa. O dono é designer, não programador: responda em português do Brasil, direto, sem jargão, e explique antes de fazer algo que não dê para desfazer.
 
 ## Estado atual (30/12/2026)
-Wireframe e fluxos aprovados. **Nada foi construído ainda**: `instrucoes/prototipo/` é HTML, CSS e JS puro, com dados de exemplo e sem banco, login ou gravação. Serve de referência de telas e comportamento, não de código final.
+Wireframe e fluxos aprovados. Já construídos (etapa 3, só em desenvolvimento na VPS, nada no ar): painel em `painel/` com login, cadastros, editor de jogo com prévia e backup; site público gerado pelo painel (`painel/src/site/`, servido pelo nginx de `site/`). Falta: arquivos de instalação (Dockerfile e serviço no Swarm) e envio de camisas em lote. `instrucoes/prototipo/` continua como referência de telas e comportamento, não de código final.
 
 Para ver, na pasta do projeto: `python3 -m http.server 8000 --bind 127.0.0.1 --directory instrucoes/prototipo` (no Windows, `python`), e abrir http://localhost:8000.
 
@@ -34,7 +34,7 @@ Pastas (dentro de `instrucoes/prototipo/`): `d/` camisas 2D, `f/` e `z/` quadros
 - Página da camisa fica fora por enquanto.
 - Mudança de patrocínio na camisa (ex.: costas no Brasileirão) entra no acervo como nova versão da mesma camisa.
 - Costas fazem parte do acervo (junto com a frente, por versão da camisa), não do jogo.
-- Backup diário vai para o Google Drive, com no máximo 7 arquivos na pasta: o oitavo substitui o mais antigo.
+- Backup diário vai para o Google Drive, com no máximo 7 arquivos na pasta: o oitavo substitui o mais antigo. Na prática: 7 cópias do banco + subpasta `imagens` espelhada (só as novas sobem), porque 7 cópias completas com as artes estourariam os 15 GB grátis. Ligação com o Drive via rclone, na instalação (ver README).
 - Sem serviço de e-mail pago: troca de senha por comando na VPS.
 
 ## Regras de conteúdo

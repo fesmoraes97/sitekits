@@ -9,6 +9,7 @@ import * as auth from './auth.js';
 import { criaApi } from './api.js';
 import { criaImagens } from './imagens.js';
 import { criaGerador, ASSETS } from './site/gera.js';
+import { criaBackup } from './backup.js';
 
 const PUBLICO = fileURLToPath(new URL('../publico/', import.meta.url));
 const TIPOS = {
@@ -31,6 +32,8 @@ export function criaServidor(db, cfg = config) {
   const img = criaImagens(db, cfg.dados);
   const trataApi = criaApi(db, img);
   const site = criaGerador(db, img, cfg);
+  const backup = criaBackup(db, cfg.dados, cfg.backup);
+  if (cfg.backupAutomatico !== false) backup.agenda();
   site.agenda(0);
   // uma vez por dia (horário de Brasília) o site é refeito: destaque da home e contagem de dias dependem da data
   let dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
@@ -159,6 +162,16 @@ export function criaServidor(db, cfg = config) {
       if (!sessao) return json(res, 401, { erro: 'Sua sessão terminou. Entre de novo.' });
       if (m === 'GET' && p === '/api/site') return json(res, 200, site.estado());
       if (m === 'POST' && p === '/api/site/gerar') { site.agenda(0); return json(res, 200, { ok: true }); }
+      if (m === 'GET' && p === '/api/backup') return json(res, 200, backup.estado());
+      if (m === 'POST' && p === '/api/backup/agora') { const e = await backup.faz('pedido no painel'); return json(res, e.ultimo?.ok ? 200 : 500, e.ultimo?.ok ? { ok: true } : { erro: 'A cópia falhou: ' + (e.erro?.mensagem || 'motivo desconhecido') }); }
+      if (m === 'GET' && p === '/api/backup/baixar') return backup.baixaTudo(res, SEGURANCA);
+      const bl = m === 'GET' && /^\/api\/backup\/copia\/(kits-\d{4}-\d\d-\d\d\.db\.gz)$/.exec(p);
+      if (bl) {
+        const f = backup.caminhoLocal(bl[1]);
+        if (!f) return json(res, 404, { erro: 'Cópia não encontrada.' });
+        res.writeHead(200, { ...SEGURANCA, 'Content-Type': 'application/gzip', 'Content-Disposition': `attachment; filename="${bl[1]}"`, 'Cache-Control': 'no-store' });
+        return void fs.createReadStream(f).on('error', () => res.destroy()).pipe(res);
+      }
       if (m === 'GET' && p === '/api/eu') return json(res, 200, { email: sessao.email });
       if (m === 'GET' && p === '/api/aparelhos') return json(res, 200, { aparelhos: auth.aparelhos(db, sessao.usuarioId, sessao.chave) });
       if (m === 'POST' && p === '/api/sair') {

@@ -67,3 +67,6 @@ table.pr{width:100%;border-collapse:collapse;font-size:14px}table.pr th,table.pr
   #tl{padding:20px 16px 32px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sb{font-weight:700;padding:10px 14px;border-radius:8px;background:#ecedf2;margin:10px 0}.sb.ok{background:#dff3e5;color:#14532b}.sb.er{background:#fde2e2;color:#8a1c1c}
+section h3{font-size:16px;padding:16px 0 4px}
+.ap li a{justify-self:start;font-weight:700;text-decoration:underline}
