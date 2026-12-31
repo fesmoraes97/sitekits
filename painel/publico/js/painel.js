@@ -6,6 +6,7 @@ import * as competicoes from './telas/competicoes.js';
 import * as camisas from './telas/camisas.js';
 import * as jogo from './telas/jogo.js';
 import * as backup from './telas/backup.js';
+import * as estadios from './telas/estadios.js';
 
 // endereço → [item do menu, função que desenha]
 const ROTAS = [
@@ -23,6 +24,7 @@ const ROTAS = [
   [/^camisa\/(\d+)$/, 'camisas', (id) => camisas.detalhe(id)],
   [/^clubes$/, 'clubes', () => clubes.lista()],
   [/^clube\/(\d+|novo)$/, 'clubes', (id) => clubes.ficha(id)],
+  [/^estadios$/, 'estadios', () => estadios.tela()],
   [/^backup$/, 'backup', () => backup.tela()],
   [/^conta$/, 'conta', () => conta.tela()],
 ];

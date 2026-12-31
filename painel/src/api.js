@@ -104,6 +104,31 @@ export function criaApi(db, img) {
     return { ok: true };
   });
 
+  // ---------------------------------------------------------------- estádios
+  // A lista sai dos próprios jogos (e do estádio de casa dos times): nada para cadastrar à mão.
+  rota('GET', '/api/estadios', () => {
+    const m = new Map();
+    const soma = (nome, cidade, n) => {
+      const nm = texto(nome); if (!nm) return;
+      const k = sem(nm), e = m.get(k) || { chave: k, nome: nm, cidade: '', jogos: 0, imagem_id: null };
+      e.cidade ||= cidade || ''; e.jogos += n; m.set(k, e);
+    };
+    for (const r of todos("SELECT estadio, cidade, count(*) AS n FROM jogos WHERE estadio <> '' GROUP BY estadio, cidade")) soma(r.estadio, r.cidade, r.n);
+    for (const r of todos("SELECT estadio, cidade FROM times WHERE estadio <> ''")) soma(r.estadio, r.cidade, 0);
+    for (const r of todos('SELECT chave, imagem_id FROM estadios')) if (m.has(r.chave)) m.get(r.chave).imagem_id = r.imagem_id;
+    return { estadios: [...m.values()].sort((a, b) => ordenaPt(a.nome, b.nome)) };
+  });
+
+  rota('POST', '/api/estadios', async (c) => {
+    const b = await c.corpo();
+    const nome = texto(b.nome);
+    if (!nome) throw erro('Falta o nome do estádio.');
+    const imagem = existeImagem(b.imagem_id, 'Imagem do estádio');
+    db.prepare('INSERT INTO estadios (chave, nome, imagem_id) VALUES (?, ?, ?) ON CONFLICT(chave) DO UPDATE SET nome = excluded.nome, imagem_id = excluded.imagem_id')
+      .run(sem(nome), nome, imagem);
+    return { ok: true };
+  });
+
   // ---------------------------------------------------------------- competições
   const contagem = `(SELECT count(*) FROM jogos WHERE competicao_id = c.id) AS jogos,
                     (SELECT count(*) FROM jogos WHERE competicao_id = c.id AND situacao = 'no_ar') AS no_ar`;

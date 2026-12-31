@@ -12,3 +12,5 @@
 .it.cm em{display:none}
 @media(max-width:900px){.tp .lg2,.tp .e2{width:66px;height:66px}.ti .e2{width:42px;height:42px}}
 .ai .pn{display:grid;grid-template-columns:1fr 1fr;gap:3px}.ai .pn b{height:44px;display:grid;place-items:center;background:var(--n);color:#fff;font-size:24px}
+.it em b.lg{font-size:34px}
+@media(max-width:900px){.it em b.lg{font-size:24px}}

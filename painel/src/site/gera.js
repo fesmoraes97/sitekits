@@ -10,7 +10,10 @@ import * as P from './paginas.js';
 export const ASSETS = fileURLToPath(new URL('../../site/a/', import.meta.url));
 
 // largura de cada uso das imagens
-const LARGURA = { escudo: 240, logo: 600, camisa: 1600, mini: 480, manequim: 600 };
+// manequins aparecem com ~200 px de altura: 240 de largura dá ~700 de altura, sobra para telas de alta densidade
+const LARGURA = { escudo: 240, logo: 600, camisa: 1600, mini: 480, manequim: 240, estadio: 240 };
+// SVG acima disso (em geral com foto embutida) vai como WebP: um escudo de 40 px não precisa de 1 MB
+const SVG_LEVE = 30 * 1024;
 
 // impressão digital dos arquivos do site: muda o endereço quando o arquivo muda (cache longo e seguro)
 function versoesAssets() {
@@ -39,7 +42,8 @@ export function criaGerador(db, img, cfg) {
       img: (id, uso) => {
         const o = img.original(id);
         if (!o) return '';
-        const nome = o.formato === 'svg' && (uso === 'escudo' || uso === 'logo') ? `${o.hash.slice(0, 20)}.svg` : `${o.hash.slice(0, 20)}-${LARGURA[uso]}.webp`;
+        const svgDireto = o.formato === 'svg' && (uso === 'escudo' || uso === 'logo') && fs.statSync(o.caminho).size <= SVG_LEVE;
+        const nome = svgDireto ? `${o.hash.slice(0, 20)}.svg` : `${o.hash.slice(0, 20)}-${LARGURA[uso]}.webp`;
         precisa.set(nome, { id, uso, svg: nome.endsWith('.svg'), caminho: o.caminho });
         return `${B}/i/${nome}`;
       },
@@ -128,7 +132,7 @@ export function criaGerador(db, img, cfg) {
     const ctx = {
       B: '', hoje, indexar: false, origem: '', times, sit: situacoes(comps, hoje),
       a: (nome) => `../../previa/a/${nome}`,
-      img: (iid, uso) => `../../api/imagens/${iid}?w=${{ escudo: 240, logo: 480, camisa: 1600, mini: 480, manequim: 480 }[uso]}`,
+      img: (iid, uso) => `../../api/imagens/${iid}?w=${{ escudo: 240, logo: 480, camisa: 1600, mini: 480, manequim: 240, estadio: 240 }[uso]}`,
     };
     for (const c of comps) {
       const j = c.jogos.find((x) => x.id === Number(id));

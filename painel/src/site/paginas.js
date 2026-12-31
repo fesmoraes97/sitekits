@@ -103,7 +103,11 @@ export function paradas(c) {
   return [...gs, ...fs];
 }
 // abre na última parada disputada (com jogo no ar); senão na primeira
-export const paradaInicial = (ps) => [...ps].reverse().find((p) => p.jogos.some((j) => j.pub)) || ps[0];
+export const paradaInicial = (ps) => {
+  let melhor = null, quando = '';
+  for (const p of ps) for (const j of p.jogos) if (j.pub && `${j.data ?? ''} ${j.hora ?? ''}` >= quando) { quando = `${j.data ?? ''} ${j.hora ?? ''}`; melhor = p; }
+  return melhor || ps[0];
+};
 
 export function compPontos(ctx, c, p, ps) {
   const i = ps.indexOf(p), ant = ps[i - 1], prox = ps[i + 1];
@@ -173,7 +177,7 @@ export function jogo(ctx, j, vizinhos = {}) {
       <div class="sc x">${sc('m', 'sh')}${sc('v', 'sa')}</div>${pen}
       ${!j.pub ? `<p class="nt2">${j.data && j.data < ctx.hoje ? 'Os uniformes deste jogo entram em breve.' : 'Os uniformes aparecem aqui assim que forem confirmados.'}</p>` : ''}
       ${gols.length ? `<details id="dg"><summary>Gols <svg viewBox="0 0 14 9" fill="none" stroke="#131428" stroke-width="2.4"><path d="m1 1 6 6 6-6"/></svg></summary><ol class="go">${gols.map(golLi).join('')}</ol></details>` : ''}
-      ${j.estadio ? `<div class="es"><div><b class="x">${h(j.estadio)}</b><span>${h(j.cidade)}</span></div></div>` : ''}
+      ${j.estadio ? `<div class="es"><div><b class="x">${h(j.estadio)}</b><span>${h(j.cidade)}</span></div>${j.estadioImg ? `<img src="${h(ctx.img(j.estadioImg, 'estadio'))}" alt="" loading="lazy">` : ''}</div>` : ''}
     </section>${lado('v', 'a', 'a')}${k}</div>
     <nav class="pe2" aria-label="Outros jogos">${vizinhos.ant ? `<a class="by" href="${h(url.jogo(ctx.B, vizinhos.ant))}">‹ Jogo anterior</a>` : '<span></span>'}<a class="by" href="${h(paradaDe(ctx.B, j))}">Todos os jogos</a><button class="by" type="button" data-sh>Compartilhar</button>${vizinhos.prox ? `<a class="by" href="${h(url.jogo(ctx.B, vizinhos.prox))}">Próximo jogo ›</a>` : '<span></span>'}</nav>
     <dialog id="zo" aria-labelledby="zn"><div id="zs"><img id="zi" alt=""></div><div id="zt"><b class="x" id="zn"></b><span id="zk"></span></div><button id="zx" type="button" aria-label="Fechar">✕</button>
@@ -197,7 +201,9 @@ export function times(ctx, lista, filtro) {
 export function time(ctx, t, comps, c) {
   const J = c.jogos.filter((j) => j.m?.id === t.id || j.v?.id === t.id);
   const ladoDe = (j) => (j.v?.id === t.id ? 'visitante' : 'mandante');
-  const curta = (j) => (j.fase === 'rodada' ? j.rodada : j.fase === 'grupos' ? `${j.rodada ?? ''}ª` : FASES_CURTAS[j.fase]);
+  // o que cabe no cabide vazio da arara (número grande)
+  const CABIDE = { '16avos': '1/16', oitavas: '1/8', quartas: '1/4', semi: 'SEMI', terceiro: '3º', final: 'FINAL' };
+  const curta = (j) => (j.fase === 'rodada' ? j.rodada : j.fase === 'grupos' ? `${j.rodada ?? ''}ª` : CABIDE[j.fase]);
   const dados = J.map((j) => {
     const l = ladoDe(j), x = j.lados[l];
     return {

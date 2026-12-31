@@ -2,6 +2,7 @@
 // os outros aparecem como jogo marcado (data, horário, camisa "A definir").
 import { montaJogo } from '../jogos.js';
 import { MATA, ehMata } from '../regras.js';
+import { sem } from '../planilha.js';
 
 const ordemFase = (f) => (f === 'rodada' ? 0 : f === 'grupos' ? 1 : 2 + MATA.indexOf(f));
 const comparaJogos = (a, b) =>
@@ -10,12 +11,13 @@ const comparaJogos = (a, b) =>
 
 export function carrega(db, { previa = null } = {}) {
   const times = new Map(db.prepare('SELECT id, sigla, nome, tipo, escudo_id FROM times').all().map((t) => [t.id, t]));
+  const estadios = new Map(db.prepare('SELECT chave, imagem_id FROM estadios WHERE imagem_id IS NOT NULL').all().map((e) => [e.chave, e.imagem_id]));
   const comps = db.prepare('SELECT * FROM competicoes').all();
   for (const c of comps) {
     c.grupos = db.prepare("SELECT DISTINCT grupo FROM competicao_times WHERE competicao_id = ? AND grupo IS NOT NULL AND grupo <> '' ORDER BY grupo").all(c.id).map((r) => r.grupo);
     c.timesGrupo = db.prepare('SELECT time_id, grupo FROM competicao_times WHERE competicao_id = ?').all(c.id);
     c.jogos = db.prepare('SELECT id FROM jogos WHERE competicao_id = ?').all(c.id)
-      .map(({ id }) => vista(montaJogo(db, id), c, times, previa === id))
+      .map(({ id }) => vista(montaJogo(db, id), c, times, previa === id, estadios))
       .sort(comparaJogos);
     for (const g of new Set(c.jogos.filter((j) => j.fase === 'grupos').map((j) => j.grupo))) if (g && !c.grupos.includes(g)) c.grupos.push(g);
     c.grupos.sort();
@@ -25,7 +27,7 @@ export function carrega(db, { previa = null } = {}) {
   return { times, comps };
 }
 
-function vista(j, comp, times, forcaPublicado) {
+function vista(j, comp, times, forcaPublicado, estadios) {
   const pub = (j.situacao === 'no_ar' || forcaPublicado) && j.gols_mandante != null;
   const lado = (l) => {
     const x = j.lados[l];
@@ -33,7 +35,7 @@ function vista(j, comp, times, forcaPublicado) {
   };
   return {
     id: j.id, numero: j.numero, comp, fase: j.fase, rodada: j.rodada, grupo: j.grupo,
-    data: j.data, hora: j.hora, estadio: j.estadio, cidade: j.cidade,
+    data: j.data, hora: j.hora, estadio: j.estadio, cidade: j.cidade, estadioImg: j.estadio ? estadios.get(sem(j.estadio)) ?? null : null,
     m: j.mandante_id ? times.get(j.mandante_id) : null, v: j.visitante_id ? times.get(j.visitante_id) : null,
     mr: j.mandante_rotulo, vr: j.visitante_rotulo,
     pub, mata: ehMata(j.fase),

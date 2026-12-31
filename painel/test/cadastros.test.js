@@ -172,3 +172,20 @@ test('mata-mata: jogo sem times definidos, pênaltis obrigatórios no empate', a
   const j = (await get(`/api/jogos/${id}`)).corpo;
   assert.deepEqual([j.prorrogacao, j.penaltis_mandante, j.penaltis_visitante], [1, 4, 3]);
 });
+
+test('estádios: lista sai dos jogos, imagem vale pelo nome sem acento', async (t) => {
+  const { post, get } = await painel(t);
+  await post('/api/times', { sigla: 'PAL', nome: 'Palmeiras', tipo: 'clube', estadio: 'Nubank Parque', cidade: 'São Paulo/SP' });
+  await post('/api/times', { sigla: 'REM', nome: 'Remo', tipo: 'clube' });
+  const comp = (await post('/api/competicoes', { nome: 'Brasileirão', ano: 2026, participantes: 'clubes', formato: 'pontos', camisas: '2d' })).corpo.id;
+  const csv = 'rodada;mandante;visitante;estadio;cidade\n1;PAL;REM;Estádio do Mangueirão;Belém/PA\n2;REM;PAL;estadio do mangueirao;Belém/PA\n';
+  assert.equal((await post(`/api/competicoes/${comp}/planilha?confirmar=1`, csv, 'text/csv')).corpo.importados, 2);
+  let { estadios } = (await get('/api/estadios')).corpo;
+  assert.deepEqual(estadios.map((e) => [e.nome, e.jogos]), [['Estádio do Mangueirão', 2], ['Nubank Parque', 0]]);
+  const im = (await post('/api/imagens', await png(184, 120), 'image/png')).corpo;
+  assert.equal((await post('/api/estadios', { nome: 'ESTADIO DO MANGUEIRÃO', imagem_id: im.id })).status, 200);
+  ({ estadios } = (await get('/api/estadios')).corpo);
+  assert.equal(estadios[0].imagem_id, im.id);
+  assert.equal(estadios[1].imagem_id, null);
+  assert.equal((await post('/api/estadios', { nome: '', imagem_id: im.id })).status, 400);
+});

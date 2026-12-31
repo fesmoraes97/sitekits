@@ -36,6 +36,7 @@ Pastas (dentro de `instrucoes/prototipo/`): `d/` camisas 2D, `f/` e `z/` quadros
 - Costas fazem parte do acervo (junto com a frente, por versão da camisa), não do jogo.
 - Backup diário vai para o Google Drive, com no máximo 7 arquivos na pasta: o oitavo substitui o mais antigo. Na prática: 7 cópias do banco + subpasta `imagens` espelhada (só as novas sobem), porque 7 cópias completas com as artes estourariam os 15 GB grátis. Ligação com o Drive via rclone, na instalação (ver README).
 - Sem serviço de e-mail pago: troca de senha por comando na VPS.
+- Escudo é um só por time: se o clube mudar de escudo, o novo substitui e vale em todo o site, inclusive nos anos anteriores (sem escudo por competição).
 
 ## Regras de conteúdo
 - **Para publicar jogo encerrado: placar, frente das duas camisas e o tipo de cada uma.** O resto é complemento, e o site **esconde o que não existe**, sem espaço vazio.
