@@ -36,6 +36,14 @@
     const n = Math.round((new Date(e.dataset.comeca + 'T00:00:00-03:00') - new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) + 'T00:00:00-03:00')) / 864e5);
     if (n > 1) e.textContent = `Faltam ${n} dias`; else if (n === 1) e.textContent = 'Começa amanhã'; else if (n === 0) e.textContent = 'Começa hoje';
   });
+  // imagem que ainda não chegou: pisca suave no lugar (camisa com o desenho da camisa) e entra esmaecendo
+  const carrega = (r = document) => r.querySelectorAll('img').forEach((m) => {
+    if (m.complete) return;
+    m.classList.add('cg');
+    m.addEventListener('load', () => { m.classList.remove('cg'); m.classList.add('ok'); }, { once: true });
+    m.addEventListener('error', () => m.classList.remove('cg'), { once: true });
+  });
+  window.kitsCarrega = carrega; carrega();
   // abas com rolagem: a atual fica à vista
   document.querySelectorAll('.ch').forEach((c) => { const a = c.querySelector('[aria-current]'); if (a) c.scrollLeft = a.offsetLeft - c.clientWidth / 2 + a.offsetWidth / 2; });
 })();

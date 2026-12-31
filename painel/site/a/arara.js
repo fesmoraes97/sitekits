@@ -7,6 +7,7 @@
   const h = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
   const GAN = '<svg viewBox="0 0 44 76" fill="none" stroke="#24252c" stroke-width="4" stroke-linecap="round"><path d="M14 18a9 9 0 1 1 14 7c-5 3-6 5-6 10v18M22 53 2 72M22 53l20 19"/></svg>';
   A.innerHTML = J.map((j) => `<div class="it ${j.img ? 'cm' : 'fu'}">${GAN}<span><img src="${h(j.img || A.dataset.vazia)}" alt="" ${j.img ? '' : 'loading="lazy"'}>${j.img ? '' : `<em>${h(j.tipo)}<b ${String(j.curta).length > 3 ? 'class="lg"' : ''}>${h(j.curta)}</b></em>`}</span></div>`).join('');
+  window.kitsCarrega?.(A);
   const E = [...A.children], n = E.length, lim = (x) => Math.max(0, Math.min(n - 1, x));
   let to = 0, pos = 0, down = false, lx = 0, sx = 0, mv = 0, v = 0, raf = 0, cur = -1;
   G.max = n - 1;

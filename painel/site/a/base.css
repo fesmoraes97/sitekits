@@ -28,3 +28,12 @@ header{position:relative;z-index:20}header nav a{height:44px;display:grid;place-
 footer{margin-top:34px;border-top:1px solid var(--r);display:flex;gap:6px 22px;flex-wrap:wrap;align-items:center;font-weight:600;font-size:14px}footer a{text-decoration:underline;padding:10px 0}footer span{margin-left:auto;font-size:13px}
 .esc{display:block;object-fit:contain}.ecx{display:grid;place-items:center;border-radius:50%;background:var(--r);font-size:12px;font-weight:800;aspect-ratio:1;flex:none}
 @media(max-width:900px){header{gap:10px}.mn{display:block}header nav{display:none}header nav.ab{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:60px;background:#fff;border-block:2px solid var(--n);gap:0}header nav.ab a{height:56px;padding:0 16px;justify-content:start;border-bottom:1px solid var(--r);font-size:17px}header nav.ab a[aria-current]{box-shadow:inset 6px 0 0 var(--l)}.bs{width:46px;padding:0;justify-content:center;font-size:0;gap:0}#bx{right:16px;top:58px}footer span{margin:0}}
+/* carregando: pisca suave no lugar da imagem; a camisa pisca com o desenho da camisa; ao chegar, esmaece para dentro */
+img{aspect-ratio:auto 1}.it img,.mi img,.lj img,.nd{aspect-ratio:auto 2778/2500}.k img{aspect-ratio:auto 880/2500}
+@keyframes pisca{0%,100%{opacity:.28}50%{opacity:.62}}@keyframes surge{from{opacity:0}}
+img.cg{background:#d5d7df;border-radius:6px;animation:pisca 1.5s ease-in-out infinite}
+:is(.esc,.tt img,.sc img).cg{background:radial-gradient(circle closest-side,#d5d7df 97%,#0000);border-radius:0}
+:is(.it,.mi,.lj,.st) img.cg{background:url(wf.webp) center/contain no-repeat;border-radius:0}
+.st.cg::before{content:'';position:absolute;inset:6%;background:url(wf.webp) center/contain no-repeat;animation:pisca 1.5s ease-in-out infinite;pointer-events:none}
+.ok{animation:surge .4s ease-out}
+@media(prefers-reduced-motion:reduce){img.cg,.st.cg::before{animation:none;opacity:.4}.ok{animation:none}}

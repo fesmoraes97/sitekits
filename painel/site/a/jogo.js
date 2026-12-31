@@ -47,9 +47,10 @@
     if (so) s.setAttribute('data-so', '');
     let pos = 0, to = 0, down = false, lx = 0, sx = 0, sy = 0, v = 0, raf = 0, touched = false;
     const hint = () => { if (touched || M || so) return; const t0 = performance.now(); const q = (n) => { const t = Math.min(1, (n - t0) / 1400); if (touched) return; pos = to = Math.sin(t * Math.PI * 2) * 9 * (1 - t); draw(); if (t < 1) requestAnimationFrame(q); }; requestAnimationFrame(q); };
-    const C2 = typeof camisa2d === 'function' && camisa2d(cv, frente, costas, 'carta', () => { if (!M) setTimeout(hint, 300); });
-    if (!C2) { // navegador sem WebGL2: a frente, parada
-      const im = document.createElement('img'); im.src = frente; im.alt = ''; im.className = 'sem-gl'; cv.replaceWith(im); if (R) R.hidden = true; return;
+    S.classList.add('cg');
+    const C2 = typeof camisa2d === 'function' && camisa2d(cv, frente, costas, 'carta', () => { S.classList.remove('cg'); cv.classList.add('ok'); if (!M) setTimeout(hint, 300); });
+    if (!C2) { S.classList.remove('cg'); // navegador sem WebGL2: a frente, parada
+      const im = document.createElement('img'); im.src = frente; im.alt = ''; im.className = 'sem-gl'; cv.replaceWith(im); window.kitsCarrega?.(S); if (R) R.hidden = true; return;
     }
     const mod = (i) => ((Math.round(i) % N) + N) % N;
     const draw = () => { C2.desenha(pos / N * Math.PI * 2); const w = mod(pos); R.value = (w + N / 2) % N; const g = w * 360 / N; R.setAttribute('aria-valuetext', g > 90 && g < 270 ? 'costas' : 'frente'); };
