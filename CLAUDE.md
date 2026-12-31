@@ -2,8 +2,13 @@
 
 Arquivo de consulta com os uniformes de cada jogo. O Instagram (@kitsbrasileirao) é a versão pocket; o site é a completa. O dono é designer, não programador: responda em português do Brasil, direto, sem jargão, e explique antes de fazer algo que não dê para desfazer.
 
-## Estado atual (30/12/2026)
-Wireframe e fluxos aprovados. Já construídos (etapa 3, só em desenvolvimento na VPS, nada no ar): painel em `painel/` com login, cadastros, editor de jogo com prévia e backup; site público gerado pelo painel (`painel/src/site/`, servido pelo nginx de `site/`). Falta: arquivos de instalação (Dockerfile e serviço no Swarm) e envio de camisas em lote. `instrucoes/prototipo/` continua como referência de telas e comportamento, não de código final.
+## Estado atual (31/12/2026)
+Construídos e testados, só em desenvolvimento na VPS, nada no ar: painel em `painel/` (login, cadastros, editor de jogo com prévia, estádios com imagem, backup no Drive) e site público gerado pelo painel (`painel/src/site/`, servido pelo nginx de `site/`), com imagens que piscam suave enquanto carregam. Arquivos de instalação prontos (`implantar.sh`, `docker-compose.yml`; passos no README), mas **não instalado**.
+- Ambiente de teste: `./dev.sh` (painel em 127.0.0.1:3000, site em 127.0.0.1:3001; dados em `dados/`, fora do git). O dono está ensaiando a Copa 2026 ali (até o Grupo D em 31/12). Ainda não decidiu se esses dados vão para a instalação ou se começa do zero.
+- Envio ao GitHub: pedir o ok a cada vez. Em 31/12 o push falhou (a VPS ficou sem acesso ao GitHub); o dono envia ele mesmo com um token digitado no terminal. Conferir `git status -sb`.
+- Propostas ainda sem ok, para quando ele for criar a próxima competição: assistente de nova competição só com dados → planilha (times viram conferência no fim), planilha que cria os times que faltam e colar a planilha em vez de enviar arquivo.
+- Depois, quando ele pedir: montar as planilhas dos Brasileirões 2025, 2026 e 2027. Ele não quer automação das artes por jogo nem prévia ao vivo no editor.
+- Falta: envio de camisas em lote (depende de como as artes estão nomeadas). `instrucoes/prototipo/` continua como referência de telas e comportamento, não de código final.
 
 Para ver, na pasta do projeto: `python3 -m http.server 8000 --bind 127.0.0.1 --directory instrucoes/prototipo` (no Windows, `python`), e abrir http://localhost:8000.
 
