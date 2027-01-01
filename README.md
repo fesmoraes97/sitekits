@@ -60,7 +60,7 @@ Arquivos: `docker-compose.yml` (os dois serviços e as regras do Traefik), `pain
 | `sitekits_painel` | kitsdobrasileirao.com/painel | painel; gera o site e faz o backup |
 | `sitekits_site` | kitsdobrasileirao.com/provisorio (provisório, com noindex) | nginx com as páginas prontas |
 
-Pastas no servidor, fora do projeto e do git: `/root/kits-dados` (banco, imagens, site gerado, cópias) e `/root/kits-segredos` (acesso ao Drive). O Traefik dá prioridade à regra mais longa, então `/painel` e `/provisorio` vão para o site novo e todo o resto continua na retrospectiva, sem mexer nela.
+Pastas no servidor, fora do projeto e do git: `/root/kits-dados` (banco, imagens, site gerado, cópias) e `/root/kits-segredos` (acesso ao Drive). As regras do site novo têm `priority=1000` no Traefik (sem isso, a da retrospectiva, que é mais longa, ganharia), então `/painel` e `/provisorio` vão para o site novo e todo o resto continua na retrospectiva, sem mexer nela.
 
 Primeira vez:
 1. **Snapshot da VPS** no painel da Hostinger.
@@ -74,7 +74,7 @@ Atualizar depois: commit e `./implantar.sh`. Para voltar uma versão: `git check
 ## Lançamento (o site novo passa a ser a raiz do domínio)
 
 Com o ok do dono e snapshot antes:
-1. `docker-compose.yml` deste projeto: `SITE_BASE` vazio, `INDEXAR: "1"`; no roteador do site, regra `Host(`kitsdobrasileirao.com`) || Host(`www.kitsdobrasileirao.com`)`, sem `sitekits-tira-provisorio` e sem `sitekits-noindex` (o painel continua com noindex); redirecionar www para o domínio sem www.
+1. `docker-compose.yml` deste projeto: tirar a `priority` do roteador do site (o do painel mantém, e o redirect de `/provisorio` também precisa), `SITE_BASE` vazio, `INDEXAR: "1"`; no roteador do site, regra `Host(`kitsdobrasileirao.com`) || Host(`www.kitsdobrasileirao.com`)`, sem `sitekits-tira-provisorio` e sem `sitekits-noindex` (o painel continua com noindex); redirecionar www para o domínio sem www.
 2. Retrospectiva: tirar o redirect `/` → `/retrospectiva-2026/` do nginx dela, trocar a regra do roteador para só `/retrospectiva-2026` e mudar o nome do serviço (decisão de 30/12/2026). O `robots.txt`, o `sitemap.xml` e o `favicon.ico` da raiz passam a ser do site novo.
 3. Manter `/provisorio` redirecionando (301) para o mesmo caminho na raiz (ex.: `/provisorio/j/copa-do-mundo-2026/12/` → `/j/copa-do-mundo-2026/12/`), para não quebrar links compartilhados no período provisório: roteador `Host(`kitsdobrasileirao.com`) && PathPrefix(`/provisorio`)` com middleware `redirectregex` (`^https://kitsdobrasileirao.com/provisorio/?(.*)` → `https://kitsdobrasileirao.com/${1}`, permanente).
 4. `./implantar.sh` e conferir: home, um jogo, um link antigo com /provisorio, a retrospectiva e o painel.

@@ -33,6 +33,8 @@ services:
       labels:
         - traefik.enable=true
         - traefik.http.routers.sitekits-painel.rule=Host(`kitsdobrasileirao.com`) && PathPrefix(`/painel`)
+        # a regra da retrospectiva (domínio || www) é mais longa e ganharia sem isto
+        - traefik.http.routers.sitekits-painel.priority=1000
         - traefik.http.routers.sitekits-painel.entrypoints=websecure
         - traefik.http.routers.sitekits-painel.tls.certresolver=letsencryptresolver
         - traefik.http.routers.sitekits-painel.service=sitekits-painel
@@ -53,6 +55,7 @@ services:
       labels:
         - traefik.enable=true
         - traefik.http.routers.sitekits-site.rule=Host(`kitsdobrasileirao.com`) && PathPrefix(`/provisorio`)
+        - traefik.http.routers.sitekits-site.priority=1000
         - traefik.http.routers.sitekits-site.entrypoints=websecure
         - traefik.http.routers.sitekits-site.tls.certresolver=letsencryptresolver
         - traefik.http.routers.sitekits-site.service=sitekits-site
