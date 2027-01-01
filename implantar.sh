@@ -39,5 +39,5 @@ docker stack deploy --resolve-image never -c docker-compose.yml sitekits
 echo
 echo "Pronto. Em 1 a 2 minutos:"
 echo "  painel: https://kitsdobrasileirao.com/painel"
-echo "  site:   https://kitsdobrasileirao.com/novo"
+echo "  site:   https://kitsdobrasileirao.com/provisorio"
 echo "Situação: docker service ls | grep sitekits"

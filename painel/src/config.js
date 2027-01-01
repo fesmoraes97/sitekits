@@ -11,7 +11,7 @@ export const config = {
   https: process.env.HTTPS === '1',
   // 1 quando houver um proxy (Traefik) na frente: o IP do visitante vem no X-Forwarded-For.
   confiaProxy: process.env.CONFIA_PROXY === '1',
-  // Site público: caminho onde ele fica (vazio = raiz do domínio; enquanto provisório, algo como /novo)
+  // Site público: caminho onde ele fica (vazio = raiz do domínio; enquanto provisório, algo como /provisorio)
   siteBase: (process.env.SITE_BASE || '').replace(/\/+$/, ''),
   // Endereço completo do site, para links de compartilhamento e sitemap (ex.: https://kitsdobrasileirao.com)
   origem: (process.env.ORIGEM || '').replace(/\/+$/, ''),

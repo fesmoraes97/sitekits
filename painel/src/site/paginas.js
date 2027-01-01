@@ -1,5 +1,5 @@
 // Monta o HTML de cada página do site. Recebe "ctx":
-//   B        caminho base (ex.: "" ou "/novo")
+//   B        caminho base (ex.: "" ou "/provisorio")
 //   img(id, uso)  endereço da imagem ("escudo", "logo", "camisa", "mini", "manequim")
 //   a(nome)  endereço de um arquivo do site (css, js, ícones)
 //   hoje, indexar, sit (situações das competições)

@@ -3,7 +3,7 @@
 #
 # FASE PROVISÓRIA (agora):
 #   painel  https://kitsdobrasileirao.com/painel   (fica aí para sempre)
-#   site    https://kitsdobrasileirao.com/novo     (com noindex: o Google não mostra)
+#   site    https://kitsdobrasileirao.com/provisorio     (com noindex: o Google não mostra)
 # LANÇAMENTO: ver README, "Lançamento". Muda SITE_BASE, a regra do roteador do site e tira o noindex.
 version: "3.7"
 
@@ -19,7 +19,7 @@ services:
       BASE: /painel
       HTTPS: "1"
       CONFIA_PROXY: "1"
-      SITE_BASE: /novo
+      SITE_BASE: /provisorio
       ORIGEM: https://kitsdobrasileirao.com
       INDEXAR: "0"
       BACKUP_DESTINO: ${BACKUP_DESTINO:-}
@@ -52,12 +52,12 @@ services:
         constraints: [node.role == manager]
       labels:
         - traefik.enable=true
-        - traefik.http.routers.sitekits-site.rule=Host(`kitsdobrasileirao.com`) && PathPrefix(`/novo`)
+        - traefik.http.routers.sitekits-site.rule=Host(`kitsdobrasileirao.com`) && PathPrefix(`/provisorio`)
         - traefik.http.routers.sitekits-site.entrypoints=websecure
         - traefik.http.routers.sitekits-site.tls.certresolver=letsencryptresolver
         - traefik.http.routers.sitekits-site.service=sitekits-site
-        - traefik.http.routers.sitekits-site.middlewares=sitekits-tira-novo,sitekits-noindex
-        - traefik.http.middlewares.sitekits-tira-novo.stripprefix.prefixes=/novo
+        - traefik.http.routers.sitekits-site.middlewares=sitekits-tira-provisorio,sitekits-noindex
+        - traefik.http.middlewares.sitekits-tira-provisorio.stripprefix.prefixes=/provisorio
         - traefik.http.services.sitekits-site.loadbalancer.server.port=80
 
 networks:
